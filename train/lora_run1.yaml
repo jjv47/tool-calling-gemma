@@ -1,0 +1,36 @@
+# lora_run1.yaml: first LoRA run (attention only, rank 8, one epoch)
+
+# --- What to train, on what ---
+model: google/gemma-2-2b-it   # base model from Step 2 (instruction-tuned)
+train: true                   # train (rather than only evaluate)
+data: data/processed          # folder with train.jsonl + valid.jsonl from Step 5
+fine_tune_type: lora          # LoRA adapters (alternatives: dora, full)
+seed: 0                       # same seed -> same batch order -> reproducible run
+
+# --- Where the adapters go (Step 2 weight names) ---
+num_layers: -1                # -1 = all 26 layers get adapters
+lora_parameters:
+  keys: ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj"]
+  rank: 8                     # r: width of the A and B matrices
+  scale: 20.0                 # how strongly A·B is applied (PEFT's alpha / r)
+  dropout: 0.0                # no dropout for the first run
+
+# --- What counts as the lesson (Step 3) ---
+mask_prompt: true             # loss only on the model's answer + <end_of_turn>
+
+# --- Memory budget (Steps 1 and 4) ---
+max_seq_length: 1024          # covers 99.4% of examples
+batch_size: 1                 # CHANGED: one example in memory at a time (logits ~1 GB, not ~4 GB)
+grad_accumulation_steps: 4    # CHANGED: add up gradients from 4 examples, then one update
+grad_checkpoint: true         # recompute activations to save memory (~30% slower)
+
+# --- How long and how fast ---
+iters: 5000                   # CHANGED: 1 example per iteration -> 5,000 = 1 epoch (1,250 updates)
+learning_rate: 1.0e-5         # write 1.0e-5, not 1e-5 (YAML would read that as text)
+
+# --- Monitoring and saving ---
+steps_per_report: 20          # CHANGED: print train loss every 20 iterations
+steps_per_eval: 500           # CHANGED: validation loss 10 times during the run
+val_batches: 100              # CHANGED: 100 batches x 1 = still 100 validation examples per check
+save_every: 1000              # CHANGED: checkpoint every 1,000 iterations
+adapter_path: adapters/run1   # output folder

@@ -1,0 +1,21 @@
+# --- Large model files (regenerate with mlx_lm.fuse / mlx_lm.convert) ---
+models/
+adapters/
+
+# --- Generated data (regenerate with: python data/build_dataset.py) ---
+data/processed/
+
+# --- Python ---
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# --- Environments and secrets ---
+.venv/
+venv/
+.env
+
+# --- Editors and macOS ---
+.vscode/
+.idea/
+.DS_Store
